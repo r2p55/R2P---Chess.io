@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b0d12" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>Chess Arena 2026</title>
+  <title>R2P - Chess.io</title>
   <style>
     :root {
       --bg: #0b0d12;
@@ -46,63 +46,99 @@
     }
 
     .app {
-      max-width: 760px;
+      max-width: 820px;
       margin: 0 auto;
-      padding: 12px;
+      padding: 12px 12px 84px;
       min-height: 100vh;
     }
 
-    .topbar {
+    /* Profile Banner Card */
+    .profile-banner {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      padding: 14px;
+      background: linear-gradient(135deg, #1e1b4b, #881337);
+    }
+
+    .profile-banner::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(11, 13, 18, 0.58);
+      pointer-events: none;
+    }
+
+    .profile-inner {
+      position: relative;
+      z-index: 2;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px 14px;
-      margin-bottom: 12px;
+      flex-wrap: wrap;
     }
 
-    .brand {
+    .profile-left {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       min-width: 0;
     }
 
-    .badge {
-      background: linear-gradient(135deg, var(--accent), #9f1239);
-      color: #fff;
-      font-weight: 900;
-      font-size: 13px;
-      padding: 7px 10px;
-      border-radius: 10px;
+    .avatar-box {
+      width: 58px;
+      height: 58px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid #f43f5e;
+      background: #141821;
       flex-shrink: 0;
     }
 
-    .title {
+    .p-name {
+      font-weight: 900;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .badge-chip {
+      background: rgba(225, 29, 72, 0.25);
+      border: 1px solid rgba(251, 113, 133, 0.55);
+      color: #fda4af;
+      font-size: 11px;
       font-weight: 800;
-      font-size: 15px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      padding: 2px 8px;
+      border-radius: 999px;
     }
 
     .sub {
       font-size: 11px;
-      color: var(--muted);
+      color: #cbd5e1;
+      margin-top: 2px;
     }
 
     .pts-pill {
-      background: var(--card-2);
-      border: 1px solid rgba(250, 204, 21, 0.45);
+      background: rgba(11, 13, 18, 0.85);
+      border: 1px solid rgba(250, 204, 21, 0.5);
       color: #facc15;
       font-weight: 900;
-      font-size: 13px;
-      padding: 7px 12px;
+      font-size: 14px;
+      padding: 8px 13px;
       border-radius: 999px;
-      flex-shrink: 0;
+    }
+
+    .section {
+      display: none;
+    }
+
+    .section.active {
+      display: block;
     }
 
     .panel {
@@ -111,6 +147,15 @@
       border-radius: 14px;
       padding: 12px;
       margin-bottom: 12px;
+    }
+
+    .panel-title {
+      font-weight: 800;
+      font-size: 14px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
 
     .row {
@@ -173,7 +218,7 @@
     .board-wrap {
       width: 100%;
       aspect-ratio: 1 / 1;
-      max-width: 540px;
+      max-width: 520px;
       margin: 0 auto;
       border-radius: 12px;
       overflow: hidden;
@@ -193,15 +238,10 @@
       position: relative;
     }
 
-    .sq.light {
-      background: var(--light-sq);
-    }
+    .sq.light { background: var(--light-sq); }
+    .sq.dark { background: var(--dark-sq); }
 
-    .sq.dark {
-      background: var(--dark-sq);
-    }
-
-    /* Strictly preserve White piece vs Black piece colors regardless of square or selection */
+    /* Strict Piece Color Separation: White always White, Black always Black */
     .piece-w {
       color: #ffffff;
       -webkit-text-stroke: 1.2px #0f172a;
@@ -214,14 +254,8 @@
       text-shadow: 0 1px 2px rgba(255, 255, 255, 0.35);
     }
 
-    .sq.last {
-      box-shadow: inset 0 0 0 999px rgba(250, 204, 21, 0.32);
-    }
-
-    .sq.selected {
-      box-shadow: inset 0 0 0 3px #0284c7, inset 0 0 0 999px rgba(2, 132, 199, 0.24);
-    }
-
+    .sq.last { box-shadow: inset 0 0 0 999px rgba(250, 204, 21, 0.32); }
+    .sq.selected { box-shadow: inset 0 0 0 3px #0284c7, inset 0 0 0 999px rgba(2, 132, 199, 0.24); }
     .sq.move::after {
       content: "";
       width: 28%;
@@ -230,17 +264,11 @@
       background: rgba(22, 163, 74, 0.82);
       pointer-events: none;
     }
-
-    .sq.cap {
-      box-shadow: inset 0 0 0 3px #e11d48, inset 0 0 0 999px rgba(225, 29, 72, 0.45);
-    }
-
-    .sq.check-king {
-      box-shadow: inset 0 0 0 3px #ef4444, inset 0 0 0 999px rgba(239, 68, 68, 0.45);
-    }
+    .sq.cap { box-shadow: inset 0 0 0 3px #e11d48, inset 0 0 0 999px rgba(225, 29, 72, 0.45); }
+    .sq.check-king { box-shadow: inset 0 0 0 3px #ef4444, inset 0 0 0 999px rgba(239, 68, 68, 0.45); }
 
     .move-list {
-      max-height: 110px;
+      max-height: 105px;
       overflow-y: auto;
       background: var(--card-2);
       border-radius: 10px;
@@ -260,6 +288,33 @@
       font-weight: 700;
     }
 
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 10px;
+    }
+
+    .item-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .item-card.active-sel {
+      border-color: #f43f5e;
+      box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.25);
+    }
+
+    .banner-preview {
+      height: 44px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
     .stats-strip {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -275,20 +330,11 @@
       text-align: center;
     }
 
-    .stat-num {
-      font-size: 16px;
-      font-weight: 900;
-    }
-
-    .stat-lbl {
-      font-size: 10px;
-      color: var(--muted);
-      font-weight: 700;
-      margin-top: 2px;
-    }
+    .stat-num { font-size: 16px; font-weight: 900; }
+    .stat-lbl { font-size: 10px; color: var(--muted); font-weight: 700; margin-top: 2px; }
 
     .history-list {
-      max-height: 200px;
+      max-height: 190px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -296,7 +342,7 @@
       margin-top: 8px;
     }
 
-    .hist-item {
+    .hist-item, .lb-row {
       background: var(--card-2);
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -308,26 +354,47 @@
       font-size: 12px;
     }
 
-    .rules-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
-      margin-top: 6px;
-    }
-
-    .rules-table th, .rules-table td {
-      border: 1px solid var(--border);
-      padding: 6px 8px;
-      text-align: center;
-    }
-
-    .rules-table th {
-      background: var(--card-2);
-      color: var(--muted);
+    .lb-row.me {
+      border-color: #f43f5e;
+      background: rgba(225, 29, 72, 0.14);
     }
 
     .pos-pts { color: #4ade80; font-weight: 800; }
     .neg-pts { color: #f87171; font-weight: 800; }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: rgba(11, 13, 18, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 6px 4px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 2px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .nav-btn.active {
+      color: #fff;
+      background: rgba(225, 29, 72, 0.18);
+    }
 
     .modal-backdrop {
       position: fixed;
@@ -340,9 +407,7 @@
       padding: 16px;
     }
 
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
 
     .modal-card {
       background: var(--card);
@@ -369,122 +434,151 @@
       font-size: 28px;
       cursor: pointer;
     }
+
+    .toast {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1f2937;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.18);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 60;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
   </style>
 </head>
 <body>
 <div class="app">
-  <header class="topbar">
-    <div class="brand">
-      <div class="badge">♔ CHESS</div>
-      <div>
-        <div class="title" id="topAccName">Player</div>
-        <div class="sub" id="recordSub">Matches: 0 • W: 0 D: 0 L: 0</div>
+  <!-- Persistent Profile Banner -->
+  <div class="profile-banner" id="profileBanner">
+    <div class="profile-inner">
+      <div class="profile-left">
+        <div class="avatar-box" id="topAvatarBox"></div>
+        <div>
+          <div class="p-name">
+            <span id="topAccName">R2P Player</span>
+            <span class="badge-chip" id="topRankBadge">Silver Knight</span>
+          </div>
+          <div class="sub" id="recordSub">Matches: 0 • W: 0 D: 0 L: 0</div>
+        </div>
+      </div>
+      <div class="pts-pill">⭐ <span id="pointsVal">1000</span> pts</div>
+    </div>
+  </div>
+
+  <!-- TAB 1: CHESS PLAY -->
+  <section id="tab-play" class="section active">
+    <div class="panel">
+      <div class="row">
+        <div class="controls-group">
+          <select id="diffSelect" aria-label="Bot Difficulty">
+            <option value="EASY">Easy (+2 / 0 / -5)</option>
+            <option value="MEDIUM">Medium (+3 / +1 / -4)</option>
+            <option value="HARD">Hard (+5 / +2 / -3)</option>
+          </select>
+
+          <select id="sideSelect" aria-label="Your Side">
+            <option value="w">Play White</option>
+            <option value="b">Play Black</option>
+          </select>
+        </div>
+
+        <div class="controls-group">
+          <button class="btn" id="undoBtn">↩ Undo</button>
+          <button class="btn" id="soundBtn">🔊 Sound: ON</button>
+          <button class="btn primary" id="newGameBtn">⟳ New Game</button>
+        </div>
       </div>
     </div>
-    <div class="pts-pill">⭐ <span id="pointsVal">100</span> pts</div>
-  </header>
 
-  <div class="panel">
-    <div class="row" style="margin-bottom:8px;">
-      <div class="controls-group" style="flex:1;">
-        <input type="text" id="accNameInput" placeholder="Your Account Name" style="flex:1;min-width:140px;" />
+    <div class="panel">
+      <div class="status-bar">
+        <span id="turnStatus">Your Turn</span>
+        <span id="deltaBadge">Last: 0 pts</span>
+      </div>
+      <div class="board-wrap" id="board"></div>
+      <div class="move-list" id="moveHistory">
+        <span class="sub">No moves yet. Tap a piece to see legal moves.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: AVATARS, BANNERS & BADGES -->
+  <section id="tab-customize" class="section">
+    <div class="panel">
+      <div class="panel-title"><span>Account Name</span></div>
+      <div class="row">
+        <input type="text" id="accNameInput" placeholder="Enter your name" style="flex:1;min-width:160px;" />
         <button class="btn primary" id="saveNameBtn">Save Name</button>
       </div>
     </div>
-    <div class="row">
-      <div class="controls-group">
-        <select id="diffSelect" aria-label="Bot Difficulty">
-          <option value="EASY">Easy (+2 / 0 / -5)</option>
-          <option value="MEDIUM">Medium (+3 / +1 / -4)</option>
-          <option value="HARD">Hard (+5 / +2 / -3)</option>
-        </select>
 
-        <select id="sideSelect" aria-label="Your Side">
-          <option value="w">Play White</option>
-          <option value="b">Play Black</option>
-        </select>
+    <div class="panel">
+      <div class="panel-title"><span>Avatars (Cute & Hot / Stylish Boys & Girls)</span></div>
+      <div class="grid-cards" id="avatarGrid"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title"><span>Profile Banners</span></div>
+      <div class="grid-cards" id="bannerGrid"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title"><span>Point Rank & Badges</span></div>
+      <div class="grid-cards" id="badgeGrid"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: LEADERBOARD & MATCH HISTORY -->
+  <section id="tab-rank" class="section">
+    <div class="panel">
+      <div class="panel-title"><span>Points Ranking Leaderboard</span></div>
+      <div class="history-list" id="leaderboardList"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title"><span>Match Stats & History</span></div>
+      <div class="stats-strip">
+        <div class="stat-box">
+          <div class="stat-num" id="totalMatchesVal">0</div>
+          <div class="stat-lbl">TOTAL MATCHES</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num pos-pts" id="winsVal">0</div>
+          <div class="stat-lbl">WINS</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="drawsVal">0</div>
+          <div class="stat-lbl">DRAWS</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num neg-pts" id="lossesVal">0</div>
+          <div class="stat-lbl">LOSSES</div>
+        </div>
       </div>
-
-      <div class="controls-group">
-        <button class="btn" id="undoBtn">↩ Undo</button>
-        <button class="btn" id="soundBtn">🔊 Sound: ON</button>
-        <button class="btn primary" id="newGameBtn">⟳ New Game</button>
+      <div class="history-list" id="matchHistoryList"></div>
+      <div class="row" style="margin-top:10px;">
+        <button class="btn" id="resetSaveBtn">↺ Reset Save (1000 pts)</button>
       </div>
     </div>
-  </div>
-
-  <div class="panel">
-    <div class="status-bar">
-      <span id="turnStatus">Your Turn</span>
-      <span id="deltaBadge">Pts: 0</span>
-    </div>
-    <div class="board-wrap" id="board"></div>
-    <div class="move-list" id="moveHistory">
-      <span class="sub">No moves yet. Tap a piece to see legal moves.</span>
-    </div>
-  </div>
-
-  <div class="panel">
-    <div style="font-weight:800;font-size:13px;margin-bottom:8px;">Match Stats & History</div>
-    <div class="stats-strip">
-      <div class="stat-box">
-        <div class="stat-num" id="totalMatchesVal">0</div>
-        <div class="stat-lbl">TOTAL MATCHES</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-num pos-pts" id="winsVal">0</div>
-        <div class="stat-lbl">WINS</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-num" id="drawsVal">0</div>
-        <div class="stat-lbl">DRAWS</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-num neg-pts" id="lossesVal">0</div>
-        <div class="stat-lbl">LOSSES</div>
-      </div>
-    </div>
-    <div class="history-list" id="matchHistoryList">
-      <div class="sub">Completed matches with time will appear here.</div>
-    </div>
-  </div>
-
-  <div class="panel">
-    <div style="font-weight:800;font-size:13px;">Difficulty Points Table</div>
-    <table class="rules-table">
-      <thead>
-        <tr>
-          <th>Level</th>
-          <th>Win</th>
-          <th>Draw</th>
-          <th>Lose</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><b>Easy</b></td>
-          <td class="pos-pts">+2</td>
-          <td>0</td>
-          <td class="neg-pts">-5</td>
-        </tr>
-        <tr>
-          <td><b>Medium</b></td>
-          <td class="pos-pts">+3</td>
-          <td class="pos-pts">+1</td>
-          <td class="neg-pts">-4</td>
-        </tr>
-        <tr>
-          <td><b>Hard</b></td>
-          <td class="pos-pts">+5</td>
-          <td class="pos-pts">+2</td>
-          <td class="neg-pts">-3</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+  </section>
 </div>
 
-<!-- Pawn Promotion Modal -->
+<div class="toast" id="toast"></div>
+
 <div class="modal-backdrop" id="promoModal">
   <div class="modal-card">
     <div style="font-weight:800;font-size:15px;">Promote Pawn</div>
@@ -493,9 +587,16 @@
   </div>
 </div>
 
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-tab="play">♟️<span>Chess</span></button>
+  <button class="nav-btn" data-tab="customize">🎭<span>Avatar & Badge</span></button>
+  <button class="nav-btn" data-tab="rank">🏆<span>Rank & Log</span></button>
+</nav>
+
 <script>
 (function () {
-  const STORAGE_KEY = "chess_arena_2026_v2";
+  const STORAGE_KEY = "r2p_chess_io_2026_v1";
+  const START_POINTS = 1000;
 
   const POINT_TABLE = {
     EASY:   { win: 2, draw: 0, lose: -5 },
@@ -503,15 +604,113 @@
     HARD:   { win: 5, draw: 2, lose: -3 }
   };
 
+  const RANK_TIERS = [
+    { id: "bronze", name: "Bronze Rookie", minPts: 0, icon: "🥉" },
+    { id: "silver", name: "Silver Knight", minPts: 1000, icon: "🥈" },
+    { id: "gold", name: "Gold Bishop", minPts: 1030, icon: "🥇" },
+    { id: "plat", name: "Platinum Rook", minPts: 1070, icon: "💠" },
+    { id: "dia", name: "Diamond Queen", minPts: 1120, icon: "💎" },
+    { id: "gm", name: "Grandmaster King", minPts: 1200, icon: "👑" }
+  ];
+
+  const AVATARS = [
+    { id: "boy_cute_1", label: "Cute Boy", tag: "Boy • Cute", cost: 0, skin: "#ffd7ba", hair: "#1e293b", outfit: "#38bdf8", blush: true, hot: false },
+    { id: "girl_cute_1", label: "Cute Girl", tag: "Girl • Cute", cost: 0, skin: "#ffe0cc", hair: "#e11d48", outfit: "#f472b6", blush: true, hot: false },
+    { id: "boy_hot_1", label: "Crimson Boy", tag: "Boy • Hot/Bold", cost: 40, skin: "#f1c27d", hair: "#090d16", outfit: "#e11d48", blush: false, hot: true },
+    { id: "girl_hot_1", label: "Vixen Girl", tag: "Girl • Hot/Bold", cost: 40, skin: "#f5cba7", hair: "#7c2d12", outfit: "#dc2626", blush: false, hot: true },
+    { id: "boy_hot_2", label: "Shadow Ace", tag: "Boy • Hot/Stylish", cost: 90, skin: "#e0ac69", hair: "#f8fafc", outfit: "#111827", blush: false, hot: true },
+    { id: "girl_hot_2", label: "Neon Diva", tag: "Girl • Hot/Stylish", cost: 90, skin: "#ffdbac", hair: "#9333ea", outfit: "#be185d", blush: true, hot: true }
+  ];
+
+  const BANNERS = [
+    { id: "crimson", label: "R2P Crimson", cost: 0, css: "linear-gradient(135deg, #1e1b4b, #e11d48)" },
+    { id: "sakura", label: "Cute Blossom", cost: 30, css: "linear-gradient(135deg, #831843, #f472b6)" },
+    { id: "noir_hot", label: "Midnight Hot", cost: 75, css: "linear-gradient(135deg, #090d16, #991b1b, #f59e0b)" },
+    { id: "royal_gm", label: "Royal Checkmate", cost: 130, css: "linear-gradient(135deg, #312e81, #7e22ce, #ec4899)" }
+  ];
+
+  const BOT_RIVALS = [
+    { name: "Nova_Queen", pts: 1165, badge: "💎 Diamond Queen", av: "girl_hot_2" },
+    { name: "Kairo_Blade", pts: 1090, badge: "💠 Platinum Rook", av: "boy_hot_2" },
+    { name: "Mina_Blush", pts: 1045, badge: "🥇 Gold Bishop", av: "girl_cute_1" },
+    { name: "Rex_Check", pts: 1010, badge: "🥈 Silver Knight", av: "boy_hot_1" },
+    { name: "Zara_Vibe", pts: 985, badge: "🥉 Bronze Rookie", av: "girl_hot_1" }
+  ];
+
   const PIECE_VALUE = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 20000 };
   const PIECE_NAMES = { p: "Pawn", n: "Knight", b: "Bishop", r: "Rook", q: "Queen", k: "King" };
-
   const GLYPHS = {
     w: { k: "♔", q: "♕", r: "♖", b: "♗", n: "♘", p: "♙" },
     b: { k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" }
   };
-
   const FILES = ["a", "b", "c", "d", "e", "f", "g", "h"];
+
+  function renderAvatarSvg(av) {
+    const a = av || AVATARS[0];
+    return `
+      <svg width="58" height="58" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+        <rect width="64" height="64" fill="${a.hot ? "#180b12" : "#172033"}" />
+        <circle cx="32" cy="34" r="16" fill="${a.skin}" />
+        <path d="M14 28 Q32 8 50 28 Q46 15 32 15 Q18 15 14 28 Z" fill="${a.hair}" />
+        ${a.hot ? `<path d="M16 30 L21 44 L14 42 Z" fill="${a.hair}" /><path d="M48 30 L43 44 L50 42 Z" fill="${a.hair}" />` : ""}
+        <circle cx="26" cy="33" r="2.2" fill="#090d16" />
+        <circle cx="38" cy="33" r="2.2" fill="#090d16" />
+        ${a.blush ? `<ellipse cx="22" cy="38" rx="3.2" ry="1.8" fill="#fb7185" opacity="0.7" /><ellipse cx="42" cy="38" rx="3.2" ry="1.8" fill="#fb7185" opacity="0.7" />` : ""}
+        <path d="${a.hot ? "M27 42 Q32 45 37 42" : "M26 41 Q32 46 38 41"}" stroke="#090d16" stroke-width="2" fill="none" stroke-linecap="round" />
+        <path d="M12 64 Q32 52 52 64 Z" fill="${a.outfit}" />
+      </svg>
+    `;
+  }
+
+  function createDefaultMeta() {
+    return {
+      accountName: "R2P Player",
+      points: START_POINTS,
+      totalMatches: 0,
+      wins: 0,
+      draws: 0,
+      losses: 0,
+      difficulty: "EASY",
+      humanColor: "w",
+      soundOn: true,
+      avatarId: "boy_cute_1",
+      unlockedAvatars: ["boy_cute_1", "girl_cute_1"],
+      bannerId: "crimson",
+      unlockedBanners: ["crimson"],
+      selectedBadgeId: null,
+      matchHistory: []
+    };
+  }
+
+  function loadMeta() {
+    try {
+      const def = createDefaultMeta();
+      const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      return {
+        ...def,
+        ...s,
+        points: typeof s.points === "number" ? s.points : START_POINTS,
+        unlockedAvatars: Array.isArray(s.unlockedAvatars) ? s.unlockedAvatars : def.unlockedAvatars,
+        unlockedBanners: Array.isArray(s.unlockedBanners) ? s.unlockedBanners : def.unlockedBanners,
+        matchHistory: Array.isArray(s.matchHistory) ? s.matchHistory : []
+      };
+    } catch {
+      return createDefaultMeta();
+    }
+  }
+
+  let meta = loadMeta();
+  function saveMeta() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(meta));
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove("show"), 1800);
+  }
 
   let audioCtx = null;
   function playBeep(freq = 440, dur = 0.08, type = "sine") {
@@ -530,42 +729,24 @@
     } catch {}
   }
 
-  function loadMeta() {
-    try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-      return {
-        accountName: saved.accountName || "Player",
-        points: typeof saved.points === "number" ? saved.points : 100,
-        totalMatches: saved.totalMatches || 0,
-        wins: saved.wins || 0,
-        draws: saved.draws || 0,
-        losses: saved.losses || 0,
-        difficulty: saved.difficulty || "EASY",
-        humanColor: saved.humanColor || "w",
-        soundOn: saved.soundOn !== false,
-        matchHistory: Array.isArray(saved.matchHistory) ? saved.matchHistory : []
-      };
-    } catch {
-      return {
-        accountName: "Player",
-        points: 100,
-        totalMatches: 0,
-        wins: 0,
-        draws: 0,
-        losses: 0,
-        difficulty: "EASY",
-        humanColor: "w",
-        soundOn: true,
-        matchHistory: []
-      };
+  function getEarnedRank() {
+    let cur = RANK_TIERS[0];
+    for (const r of RANK_TIERS) {
+      if (meta.points >= r.minPts) cur = r;
     }
+    return cur;
   }
 
-  let meta = loadMeta();
-  function saveMeta() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(meta));
+  function getActiveBadgeDisplay() {
+    if (meta.selectedBadgeId) {
+      const found = RANK_TIERS.find(r => r.id === meta.selectedBadgeId && meta.points >= r.minPts);
+      if (found) return `${found.icon} ${found.name}`;
+    }
+    const r = getEarnedRank();
+    return `${r.icon} ${r.name}`;
   }
 
+  // Chess Engine
   function initialBoard() {
     const back = ["r", "n", "b", "q", "k", "b", "n", "r"];
     const b = Array.from({ length: 8 }, () => Array(8).fill(null));
@@ -609,9 +790,7 @@
     };
   }
 
-  function inBounds(r, c) {
-    return r >= 0 && r < 8 && c >= 0 && c < 8;
-  }
+  function inBounds(r, c) { return r >= 0 && r < 8 && c >= 0 && c < 8; }
 
   function findKing(board, color) {
     for (let r = 0; r < 8; r++) {
@@ -632,7 +811,6 @@
         if (p && p.color === attackerColor && p.type === "p") return true;
       }
     }
-
     const nJumps = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
     for (const [dr, dc] of nJumps) {
       const nr = targetR + dr, nc = targetC + dc;
@@ -641,7 +819,6 @@
         if (p && p.color === attackerColor && p.type === "n") return true;
       }
     }
-
     for (let dr = -1; dr <= 1; dr++) {
       for (let dc = -1; dc <= 1; dc++) {
         if (!dr && !dc) continue;
@@ -652,7 +829,6 @@
         }
       }
     }
-
     const ortho = [[-1,0],[1,0],[0,-1],[0,1]];
     for (const [dr, dc] of ortho) {
       let nr = targetR + dr, nc = targetC + dc;
@@ -665,7 +841,6 @@
         nr += dr; nc += dc;
       }
     }
-
     const diag = [[-1,-1],[-1,1],[1,-1],[1,1]];
     for (const [dr, dc] of diag) {
       let nr = targetR + dr, nc = targetC + dc;
@@ -799,13 +974,8 @@
 
     if (m.castle) {
       const row = m.toR;
-      if (m.castle === "K") {
-        next.board[row][5] = next.board[row][7];
-        next.board[row][7] = null;
-      } else {
-        next.board[row][3] = next.board[row][0];
-        next.board[row][0] = null;
-      }
+      if (m.castle === "K") { next.board[row][5] = next.board[row][7]; next.board[row][7] = null; }
+      else { next.board[row][3] = next.board[row][0]; next.board[row][0] = null; }
     }
 
     if (p.type === "k") {
@@ -819,9 +989,7 @@
       if (m.fromR === 0 && m.fromC === 0) next.castling.bQ = false;
     }
 
-    if (m.doublePush) next.enPassant = { r: (m.fromR + m.toR) / 2, c: m.fromC };
-    else next.enPassant = null;
-
+    next.enPassant = m.doublePush ? { r: (m.fromR + m.toR) / 2, c: m.fromC } : null;
     next.lastMove = { fromR: m.fromR, fromC: m.fromC, toR: m.toR, toC: m.toC };
     next.turn = p.color === "w" ? "b" : "w";
     return next;
@@ -830,10 +998,7 @@
   function getLegalMovesForSquare(stateObj, r, c) {
     const p = stateObj.board[r][c];
     if (!p || p.color !== stateObj.turn) return [];
-    return generatePseudoMoves(stateObj, r, c).filter(m => {
-      const after = applyMoveOnState(stateObj, m);
-      return !isInCheck(after.board, p.color);
-    });
+    return generatePseudoMoves(stateObj, r, c).filter(m => !isInCheck(applyMoveOnState(stateObj, m).board, p.color));
   }
 
   function getAllLegalMoves(stateObj, color = stateObj.turn) {
@@ -868,10 +1033,7 @@
 
     meta.points += delta;
     const nowTime = new Date().toLocaleString([], {
-      month: "short",
-      day: "2-digit",
-      hour: "2-digit",
-      minute: "2-digit"
+      month: "short", day: "2-digit", hour: "2-digit", minute: "2-digit"
     });
 
     meta.matchHistory.unshift({
@@ -881,7 +1043,7 @@
       delta,
       time: nowTime
     });
-    if (meta.matchHistory.length > 40) meta.matchHistory.length = 40;
+    if (meta.matchHistory.length > 50) meta.matchHistory.length = 50;
     saveMeta();
     document.getElementById("deltaBadge").textContent = `Last: ${delta > 0 ? "+" + delta : delta} pts`;
   }
@@ -932,9 +1094,8 @@
       for (let c = 0; c < 8; c++) {
         const p = board[r][c];
         if (!p) continue;
-        let val = PIECE_VALUE[p.type] || 0;
         const centerDist = Math.abs(3.5 - r) + Math.abs(3.5 - c);
-        val += (7 - centerDist) * 4;
+        const val = (PIECE_VALUE[p.type] || 0) + (7 - centerDist) * 4;
         score += (p.color === botColor ? val : -val);
       }
     }
@@ -992,7 +1153,7 @@
       botTimer = setTimeout(() => {
         const bm = chooseBotMove();
         if (bm) commitMove(bm);
-      }, 320);
+      }, 300);
     }
   }
 
@@ -1017,14 +1178,12 @@
 
   function handleSquareClick(r, c) {
     if (game.gameOver || game.turn !== meta.humanColor || pendingPromo) return;
-
     const matching = legalForSelected.filter(m => m.toR === r && m.toC === c);
     if (matching.length) {
       if (matching.length > 1) openPromotionModal(matching[0]);
       else commitMove(matching[0]);
       return;
     }
-
     const piece = game.board[r][c];
     if (piece && piece.color === meta.humanColor) {
       selected = { r, c };
@@ -1057,25 +1216,16 @@
              (game.lastMove.toR === r && game.lastMove.toC === c))) {
           sq.classList.add("last");
         }
-
-        if (selected && selected.r === r && selected.c === c) {
-          sq.classList.add("selected");
-        }
-
+        if (selected && selected.r === r && selected.c === c) sq.classList.add("selected");
         const hitMove = legalForSelected.find(m => m.toR === r && m.toC === c);
-        if (hitMove) {
-          sq.classList.add(hitMove.cap || p ? "cap" : "move");
-        }
-
-        if (checkedKing && checkedKing.r === r && checkedKing.c === c) {
-          sq.classList.add("check-king");
-        }
+        if (hitMove) sq.classList.add(hitMove.cap || p ? "cap" : "move");
+        if (checkedKing && checkedKing.r === r && checkedKing.c === c) sq.classList.add("check-king");
 
         if (p) {
-          const pieceSpan = document.createElement("span");
-          pieceSpan.className = `piece-${p.color}`;
-          pieceSpan.textContent = GLYPHS[p.color][p.type];
-          sq.appendChild(pieceSpan);
+          const span = document.createElement("span");
+          span.className = `piece-${p.color}`;
+          span.textContent = GLYPHS[p.color][p.type];
+          sq.appendChild(span);
         }
 
         sq.addEventListener("click", () => handleSquareClick(r, c));
@@ -1084,41 +1234,188 @@
     }
   }
 
-  function renderMatchHistory() {
+  function renderProfileHeader() {
+    const av = AVATARS.find(a => a.id === meta.avatarId) || AVATARS[0];
+    const ban = BANNERS.find(b => b.id === meta.bannerId) || BANNERS[0];
+    document.getElementById("profileBanner").style.background = ban.css;
+    document.getElementById("topAvatarBox").innerHTML = renderAvatarSvg(av);
+    document.getElementById("topAccName").textContent = meta.accountName || "R2P Player";
+    document.getElementById("topRankBadge").textContent = getActiveBadgeDisplay();
+    document.getElementById("pointsVal").textContent = meta.points;
+    document.getElementById("recordSub").textContent =
+      `Matches: ${meta.totalMatches} • W: ${meta.wins} D: ${meta.draws} L: ${meta.losses}`;
+  }
+
+  function renderCustomize() {
+    document.getElementById("accNameInput").value = meta.accountName;
+
+    // Avatars
+    const avGrid = document.getElementById("avatarGrid");
+    avGrid.innerHTML = "";
+    AVATARS.forEach(a => {
+      const unlocked = meta.unlockedAvatars.includes(a.id);
+      const active = meta.avatarId === a.id;
+      const card = document.createElement("div");
+      card.className = `item-card ${active ? "active-sel" : ""}`;
+      card.innerHTML = `
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="avatar-box" style="width:46px;height:46px;">${renderAvatarSvg(a)}</div>
+          <div>
+            <div style="font-weight:800;font-size:13px;">${a.label}</div>
+            <div class="sub">${a.tag}</div>
+          </div>
+        </div>
+        <button class="btn ${active ? "primary" : ""}" data-av="${a.id}">
+          ${active ? "Equipped" : unlocked ? "Select" : `Unlock (${a.cost} pts)`}
+        </button>
+      `;
+      card.querySelector("[data-av]").addEventListener("click", () => {
+        if (unlocked) {
+          meta.avatarId = a.id;
+          saveMeta();
+          renderProfileHeader();
+          renderCustomize();
+          showToast(`Avatar: ${a.label}`);
+        } else if (meta.points >= a.cost) {
+          meta.points -= a.cost;
+          meta.unlockedAvatars.push(a.id);
+          meta.avatarId = a.id;
+          saveMeta();
+          renderProfileHeader();
+          renderCustomize();
+          showToast(`Unlocked ${a.label}!`);
+        } else {
+          showToast(`Need ${a.cost} pts to unlock`);
+        }
+      });
+      avGrid.appendChild(card);
+    });
+
+    // Banners
+    const banGrid = document.getElementById("bannerGrid");
+    banGrid.innerHTML = "";
+    BANNERS.forEach(b => {
+      const unlocked = meta.unlockedBanners.includes(b.id);
+      const active = meta.bannerId === b.id;
+      const card = document.createElement("div");
+      card.className = `item-card ${active ? "active-sel" : ""}`;
+      card.innerHTML = `
+        <div class="banner-preview" style="background:${b.css};"></div>
+        <div style="font-weight:800;font-size:13px;">${b.label}</div>
+        <button class="btn ${active ? "primary" : ""}" data-ban="${b.id}">
+          ${active ? "Active Banner" : unlocked ? "Apply" : `Unlock (${b.cost} pts)`}
+        </button>
+      `;
+      card.querySelector("[data-ban]").addEventListener("click", () => {
+        if (unlocked) {
+          meta.bannerId = b.id;
+          saveMeta();
+          renderProfileHeader();
+          renderCustomize();
+          showToast(`Banner: ${b.label}`);
+        } else if (meta.points >= b.cost) {
+          meta.points -= b.cost;
+          meta.unlockedBanners.push(b.id);
+          meta.bannerId = b.id;
+          saveMeta();
+          renderProfileHeader();
+          renderCustomize();
+          showToast(`Unlocked ${b.label}!`);
+        } else {
+          showToast(`Need ${b.cost} pts to unlock`);
+        }
+      });
+      banGrid.appendChild(card);
+    });
+
+    // Badges based on points
+    const badgeGrid = document.getElementById("badgeGrid");
+    badgeGrid.innerHTML = "";
+    RANK_TIERS.forEach(tier => {
+      const earned = meta.points >= tier.minPts;
+      const isSelected = getActiveBadgeDisplay() === `${tier.icon} ${tier.name}`;
+      const card = document.createElement("div");
+      card.className = `item-card ${isSelected ? "active-sel" : ""}`;
+      card.innerHTML = `
+        <div style="font-weight:800;font-size:13px;">${tier.icon} ${tier.name}</div>
+        <div class="sub">Requires ${tier.minPts} pts</div>
+        <button class="btn ${isSelected ? "primary" : ""}" ${earned ? "" : "disabled"}>
+          ${isSelected ? "Active Badge" : earned ? "Wear Badge" : "Locked"}
+        </button>
+      `;
+      if (earned) {
+        card.querySelector("button").addEventListener("click", () => {
+          meta.selectedBadgeId = tier.id;
+          saveMeta();
+          renderProfileHeader();
+          renderCustomize();
+          showToast(`Badge: ${tier.name}`);
+        });
+      }
+      badgeGrid.appendChild(card);
+    });
+  }
+
+  function renderRankAndHistory() {
+    const entries = [
+      ...BOT_RIVALS.map(r => ({ ...r, isMe: false })),
+      {
+        name: meta.accountName || "R2P Player",
+        pts: meta.points,
+        badge: getActiveBadgeDisplay(),
+        av: meta.avatarId,
+        isMe: true
+      }
+    ].sort((a, b) => b.pts - a.pts);
+
+    const lbEl = document.getElementById("leaderboardList");
+    lbEl.innerHTML = entries.map((e, i) => {
+      const avObj = AVATARS.find(a => a.id === e.av) || AVATARS[0];
+      return `
+        <div class="lb-row ${e.isMe ? "me" : ""}">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <b>#${i + 1}</b>
+            <div class="avatar-box" style="width:34px;height:34px;border-radius:9px;">${renderAvatarSvg(avObj)}</div>
+            <div>
+              <div><b>${e.name}</b> ${e.isMe ? "<span class='badge-chip'>YOU</span>" : ""}</div>
+              <div class="sub">${e.badge}</div>
+            </div>
+          </div>
+          <b>⭐ ${e.pts} pts</b>
+        </div>
+      `;
+    }).join("");
+
     document.getElementById("totalMatchesVal").textContent = meta.totalMatches;
     document.getElementById("winsVal").textContent = meta.wins;
     document.getElementById("drawsVal").textContent = meta.draws;
     document.getElementById("lossesVal").textContent = meta.losses;
-    document.getElementById("recordSub").textContent =
-      `Matches: ${meta.totalMatches} • W: ${meta.wins} D: ${meta.draws} L: ${meta.losses}`;
 
-    const listEl = document.getElementById("matchHistoryList");
+    const histEl = document.getElementById("matchHistoryList");
     if (!meta.matchHistory.length) {
-      listEl.innerHTML = `<div class="sub">Completed matches with time will appear here.</div>`;
-      return;
+      histEl.innerHTML = `<div class="sub">No completed matches yet.</div>`;
+    } else {
+      histEl.innerHTML = meta.matchHistory.map((item, idx) => {
+        const sign = item.delta > 0 ? `+${item.delta}` : `${item.delta}`;
+        const cls = item.delta > 0 ? "pos-pts" : item.delta < 0 ? "neg-pts" : "";
+        return `
+          <div class="hist-item">
+            <div>
+              <b>#${meta.matchHistory.length - idx} ${item.outcome}</b>
+              <span class="sub">(${item.difficulty} • ${item.side})</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span class="sub">${item.time}</span>
+              <span class="${cls}">${sign} pts</span>
+            </div>
+          </div>
+        `;
+      }).join("");
     }
-
-    listEl.innerHTML = meta.matchHistory.map((item, idx) => {
-      const sign = item.delta > 0 ? `+${item.delta}` : `${item.delta}`;
-      const cls = item.delta > 0 ? "pos-pts" : item.delta < 0 ? "neg-pts" : "";
-      return `
-        <div class="hist-item">
-          <div>
-            <b>#${meta.matchHistory.length - idx} ${item.outcome}</b>
-            <span class="sub">(${item.difficulty} • ${item.side})</span>
-          </div>
-          <div style="display:flex;align-items:center;gap:10px;">
-            <span class="sub">${item.time}</span>
-            <span class="${cls}">${sign} pts</span>
-          </div>
-        </div>
-      `;
-    }).join("");
   }
 
   function renderAll() {
-    document.getElementById("topAccName").textContent = meta.accountName || "Player";
-    document.getElementById("pointsVal").textContent = meta.points;
+    renderProfileHeader();
     document.getElementById("diffSelect").value = meta.difficulty;
     document.getElementById("sideSelect").value = meta.humanColor;
     document.getElementById("soundBtn").textContent = meta.soundOn ? "🔊 Sound: ON" : "🔇 Sound: OFF";
@@ -1136,13 +1433,12 @@
     if (!game.notation.length) {
       histEl.innerHTML = `<span class="sub">No moves yet. Tap a piece to see legal moves.</span>`;
     } else {
-      histEl.innerHTML = game.notation
-        .map((mv, i) => `<span class="mv-chip">${i + 1}. ${mv}</span>`)
-        .join("");
+      histEl.innerHTML = game.notation.map((mv, i) => `<span class="mv-chip">${i + 1}. ${mv}</span>`).join("");
     }
 
-    renderMatchHistory();
     renderBoard();
+    renderCustomize();
+    renderRankAndHistory();
   }
 
   function startNewGame() {
@@ -1160,19 +1456,28 @@
     };
     selected = null;
     legalForSelected = [];
-    document.getElementById("deltaBadge").textContent = "Pts: 0";
+    document.getElementById("deltaBadge").textContent = "Last: 0 pts";
     renderAll();
     scheduleBotIfNeeded();
   }
 
-  document.getElementById("saveNameBtn").addEventListener("click", () => {
-    const val = document.getElementById("accNameInput").value.trim();
-    meta.accountName = val || "Player";
-    saveMeta();
-    renderAll();
+  document.querySelectorAll(".nav-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const t = btn.dataset.tab;
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + t).classList.add("active");
+      btn.classList.add("active");
+      renderAll();
+    });
   });
 
-  document.getElementById("accNameInput").value = meta.accountName;
+  document.getElementById("saveNameBtn").addEventListener("click", () => {
+    meta.accountName = document.getElementById("accNameInput").value.trim() || "R2P Player";
+    saveMeta();
+    renderAll();
+    showToast("Account name saved!");
+  });
 
   document.getElementById("diffSelect").addEventListener("change", (e) => {
     meta.difficulty = e.target.value;
@@ -1205,6 +1510,13 @@
   });
 
   document.getElementById("newGameBtn").addEventListener("click", startNewGame);
+
+  document.getElementById("resetSaveBtn").addEventListener("click", () => {
+    localStorage.removeItem(STORAGE_KEY);
+    meta = createDefaultMeta();
+    startNewGame();
+    showToast("Reset to 1000 pts!");
+  });
 
   startNewGame();
 })();
